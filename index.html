@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中华历代全史</title>
-<meta name="claude:search" content="一个简体中文的中国通史网页，从三皇五帝到今天，按朝代、帝王和大事件分成多个标签页。可以查看朝代并立时间轴、国祚与在位时间图表、朝代总表，点开任何朝代、君主或事件即可在弹窗中阅读详情并跳转到维基百科、百度百科。明亮的红黑配色，适合手机阅读，类似历史年表或帝王世系表。">
+<meta name="claude:search" content="一个简体中文的中国通史网页，从三皇五帝到今天，按朝代、帝王和大事件分成多个标签页。可以查看朝代并立时间轴、各朝代疆域地图与古今地名、名人堂、中外对照、国祚与在位时间图表和朝代总表，点开任何朝代、君主或事件即可在弹窗中阅读详情并跳转到维基百科、百度百科。明亮的红黑配色，适合手机阅读，类似历史年表或帝王世系表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
@@ -102,6 +102,33 @@ th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
 th{font-weight:700;background:var(--bg2);position:sticky;top:0}
 td.name button{border:0;background:none;padding:0;font-weight:700;color:var(--red);text-align:left;min-height:28px}
 .scroll{overflow-x:auto}
+.chiprow{display:flex;gap:6px;padding:4px 0 10px}
+.chiprow .chip{flex:none}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:14px;background:#f4f8fb;overflow:hidden}
+:root.dark .mapbox{background:#1b2228}
+.mapel{width:100%;height:min(82vw,560px)}
+.mapel.mini{height:min(70vw,300px)}
+.maploading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:14px;pointer-events:none}
+.maploading.off{display:none}
+.minfo{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.minfo h4{margin:0 0 4px;font:700 20px "Noto Serif SC",serif}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pl span{background:var(--bg2);border-radius:8px;padding:4px 10px;font-size:14px}
+.pl span b{color:var(--red);font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px}
+.pcard{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;background:var(--card);padding:10px 12px;text-align:left;width:100%}
+.pcard .pn{font:700 17px "Noto Serif SC",serif}
+.pcard .pr{font-size:13px;color:var(--ink2)}
+.pcard .pd{font-size:14px;margin-top:4px}
+.wrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.wrow .cn{border:0;border-left:5px solid var(--c);background:var(--bg2);border-radius:8px;padding:8px;text-align:left}
+.wrow .cn b{display:block;font:700 16px "Noto Serif SC",serif}
+.wrow .cn span{font-size:12px;color:var(--ink2)}
+.wrow ul{margin:0;padding-left:1.1em;font-size:14px}
+.wrow li{margin:2px 0}
+.wrow li i{font-style:normal;color:var(--red);font-weight:700;margin-right:4px}
+.sec{margin-top:18px}
+.sec h3{margin:0 0 6px}
 /* 弹窗 */
 #modal{position:fixed;inset:0;z-index:50;display:none;background:rgba(20,16,10,.45);align-items:flex-end;justify-content:center}
 #modal.on{display:flex}
@@ -134,15 +161,18 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-si
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div><h1>中华历代全史</h1><p>从三皇五帝到今天 · 朝代、帝王、大事一览</p></div>
+  <div><h1>中华历代全史</h1><p>从三皇五帝到今天 · 朝代、帝王、地图、名人、大事一览</p></div>
   <button id="themeBtn" type="button" aria-pressed="false">深色</button>
 </div></header>
 <nav class="tabs" aria-label="栏目"><div class="wrap" role="tablist" id="tabs">
   <button role="tab" data-v="overview">总览</button>
   <button role="tab" data-v="timeline">时间轴</button>
+  <button role="tab" data-v="map">地图</button>
   <button role="tab" data-v="dynasties">朝代</button>
   <button role="tab" data-v="rulers">帝王</button>
+  <button role="tab" data-v="people">名人堂</button>
   <button role="tab" data-v="events">大事</button>
+  <button role="tab" data-v="world">中外对照</button>
   <button role="tab" data-v="charts">图表</button>
   <button role="tab" data-v="sources">资料</button>
 </div></nav>
@@ -161,6 +191,16 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-si
     <p class="lead">纵向从上到下为时间，同一时期并存的政权并排显示（如三国、南北朝、宋辽夏金）。先秦部分按比例压缩显示。斜纹为“春秋”“战国”等时期名称。点色条看详情。</p>
     <div class="gantt" id="gantt"></div>
     <p class="small">比例：公元前1046年以前每百年约12像素；前1046—前221年每百年约35像素；前221—1912年每百年约100像素；1912年以后每百年约250像素。</p>
+  </section>
+  <section class="view" id="v-map">
+    <h2>历代疆域地图</h2>
+    <p class="lead">选一个朝代，地图会在今日中国省区上标出它的大致统治范围和都城（古称与今地）。选“今日中国”可看彩色省区图，点任一省份可查哪些朝代曾统治这里。</p>
+    <div class="scroll chiprow" id="mapChips"></div>
+    <div class="mapbox"><div id="map" class="mapel" role="img" aria-label="历代疆域地图"></div><div class="maploading" id="mapLoading">地图加载中…</div></div>
+    <div id="mapInfo"></div>
+    <div class="note">地图以今日省级行政区示意各朝代大致的统治范围，不是精确疆域。深色为核心统治区，浅色为羁縻或控制较松的地区；超出今日国界的部分（如唐朝的中亚、元朝的蒙古高原）无法在图上显示，请看文字说明。</div>
+    <h3>古今地名对照</h3>
+    <div class="scroll"><table class="stack" id="plTable"><thead><tr><th>古称</th><th>今地</th><th>作为都城或重镇的朝代</th></tr></thead><tbody></tbody></table></div>
   </section>
   <section class="view" id="v-dynasties">
     <h2>历代朝代</h2>
@@ -181,6 +221,17 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-si
     <div class="count" id="rcount"></div>
     <div id="rulerList"></div>
   </section>
+  <section class="view" id="v-people">
+    <h2>名人堂</h2>
+    <p class="lead">历代名臣宰相、将领、思想家、诗人文学家、科学家与艺术家。可按类别和朝代筛选，点人物看详情、资料与影像链接。</p>
+    <div class="tools">
+      <input id="pq" type="search" placeholder="搜索人物，例如“李白”“变法”" aria-label="搜索人物">
+      <select id="pd" aria-label="选择朝代"></select>
+    </div>
+    <div class="chips" id="pcats"></div>
+    <div class="count" id="pcount"></div>
+    <div id="pList"></div>
+  </section>
   <section class="view" id="v-events">
     <h2>历代大事年表</h2>
     <p class="lead">按年代排列。可按类别、阶段筛选或搜索关键词，点事件看全文与资料链接。</p>
@@ -191,6 +242,11 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-si
     <div class="chips" id="ecats"></div>
     <div class="count" id="ecount"></div>
     <div class="etl" id="evList"></div>
+  </section>
+  <section class="view" id="v-world">
+    <h2>古今中国与世界</h2>
+    <p class="lead">把中国每个朝代和同一时期世界上的大事放在一起看。左边是中国，右边是同时期的世界。</p>
+    <div id="worldList"></div>
   </section>
   <section class="view" id="v-charts">
     <h2>图表与总表</h2>
@@ -225,6 +281,8 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-si
 <script src="data-dynasties.js"></script>
 <script src="data-rulers.js"></script>
 <script src="data-events.js"></script>
+<script src="data-places.js"></script>
+<script src="data-extra.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
