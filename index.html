@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中华历代全史</title>
+<meta name="claude:search" content="一个简体中文的中国通史网页，从三皇五帝到今天，按朝代、帝王和大事件分成多个标签页。可以查看朝代并立时间轴、国祚与在位时间图表、朝代总表，点开任何朝代、君主或事件即可在弹窗中阅读详情并跳转到维基百科、百度百科。明亮的红黑配色，适合手机阅读，类似历史年表或帝王世系表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--bg2:#f6f3ee;--ink:#1c1a17;--ink2:#5c564e;--line:#e4ded4;--red:#b8281f;--gold:#b7791f;--card:#ffffff;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05)}
+:root.dark{color-scheme:dark;--bg:#16140f;--bg2:#211e18;--ink:#f1ece3;--ink2:#b3aa9c;--line:#3a352c;--red:#e4574b;--gold:#e0a64a;--card:#1d1a15;--shadow:none}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow-x:clip;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC","STSong",serif}
+a{color:var(--red)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{background:var(--red);color:#fff}
+header.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:14px}
+header.top h1{margin:0;font-size:clamp(30px,7vw,48px);line-height:1.05;font-weight:900;letter-spacing:.04em}
+header.top p{margin:6px 0 0;font-size:14px;opacity:.9}
+#themeBtn{flex:none;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;border:0;background:transparent;padding:10px 14px;min-height:44px;border-radius:10px;font-size:16px;font-weight:500;color:var(--ink2)}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+section.view{display:none;padding:20px 0 24px}
+section.view.on{display:block}
+h2{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:8px 0 6px}
+h3{font-size:20px;margin:28px 0 10px}
+.lead{color:var(--ink2);margin:0 0 16px;max-width:70ch}
+.small{font-size:13px;color:var(--ink2)}
+/* 总览 */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--bg2);border-radius:12px;padding:12px}
+.stat b{display:block;font:900 clamp(24px,6vw,38px)/1 "Noto Serif SC",serif;color:var(--red)}
+.stat span{font-size:13px;color:var(--ink2)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ribbon{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
+.ribbon button{border:0;color:#fff;border-radius:8px;padding:10px 8px 8px;text-align:left;min-height:62px;display:flex;flex-direction:column;justify-content:space-between;min-width:56px}
+.ribbon b{font:900 19px/1.1 "Noto Serif SC",serif}
+.ribbon i{font-style:normal;font-size:12px;opacity:.9;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink2);margin:6px 0 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);border-top:5px solid var(--c)}
+.gcard h4{margin:0 0 4px;font:700 19px/1.3 "Noto Serif SC",serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* 时间轴 */
+.gantt{position:relative;margin:12px 0;border-top:1px solid var(--line)}
+.gantt .tick{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+.gantt .tick span{position:absolute;left:0;top:-9px;background:var(--bg);padding-right:4px}
+.gantt .bar{position:absolute;border:0;border-radius:6px;color:#fff;font-size:13px;line-height:1.2;padding:3px 4px;overflow:hidden;text-align:left;display:block}
+.gantt .bar b{font-weight:700;display:block}
+.gantt .bar.period{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.gantt .bar.tiny{font-size:11px;padding:0 3px}
+/* 列表 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tools input,.tools select{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.tools input{flex:1 1 220px}
+.tools select{flex:0 1 auto}
+.count{font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.dcard{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--card);text-align:left;box-shadow:var(--shadow);display:block;width:100%}
+.dcard h4{margin:0;font:700 20px/1.25 "Noto Serif SC",serif}
+.dcard .yr{font-size:14px;color:var(--ink2)}
+.dcard .meta{font-size:13px;color:var(--ink2);margin-top:6px}
+.ghead{margin:22px 0 8px;font:700 18px/1.3 "Noto Serif SC",serif;display:flex;align-items:center;gap:8px}
+.ghead::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--c)}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 0;background:var(--card);text-align:left;width:100%;overflow:hidden}
+.row::before{content:"";align-self:stretch;background:var(--c);margin:-10px 0}
+.row .t{font-weight:700}
+.row .s{font-size:13px;color:var(--ink2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .y{font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap}
+.row .y b{display:block;color:var(--ink);font-weight:500}
+.etl{position:relative;padding-left:18px;border-left:2px solid var(--line);margin-left:6px}
+.ev{position:relative;display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin:0 0 8px}
+.ev::before{content:"";position:absolute;left:-26px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+.ev .yr{font:700 15px "Noto Serif SC",serif;color:var(--red)}
+.ev .tt{font-weight:700;margin:2px 0}
+.ev .ds{font-size:14px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--bg2);color:var(--ink2);margin-left:6px;vertical-align:1px}
+/* 图表 */
+.chart{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);margin:0 0 14px}
+.chart h3{margin:0 0 4px}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.brow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:14px;border:0;background:none;padding:2px 0;text-align:left;width:100%}
+.brow .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .tr{height:16px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.brow .fl{height:100%;border-radius:4px;background:var(--c)}
+.brow .v{text-align:right;color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--bg2);position:sticky;top:0}
+td.name button{border:0;background:none;padding:0;font-weight:700;color:var(--red);text-align:left;min-height:28px}
+.scroll{overflow-x:auto}
+/* 弹窗 */
+#modal{position:fixed;inset:0;z-index:50;display:none;background:rgba(20,16,10,.45);align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:90vh;max-height:90dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+@media(min-width:800px){#modal{align-items:center}.sheet{border-radius:18px;max-height:86vh}}
+.shead{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px 18px 0 0}
+.shead .ttl{flex:1;font:700 17px "Noto Serif SC",serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shead button{border:1px solid var(--line);background:var(--bg2);border-radius:10px;min-width:44px;min-height:44px;font-size:15px;padding:0 10px}
+.sbody{overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sbody h2{margin:0}
+.sub{color:var(--ink2);margin:4px 0 12px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.facts div{background:var(--bg2);border-radius:10px;padding:8px 10px;font-size:14px}
+.facts div span{display:block;font-size:12px;color:var(--ink2)}
+.facts div.w{grid-column:1/-1}
+.sbody p{margin:10px 0}
+.sbody ul{padding-left:1.2em;margin:8px 0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:15px}
+.links a.alt{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.nav2{display:flex;gap:8px;margin-top:14px}
+.nav2 button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg2);border-radius:10px;font-size:14px;padding:6px 8px}
+.nav2 button:disabled{opacity:.4}
+.note{font-size:13px;color:var(--ink2);background:var(--bg2);border-radius:10px;padding:10px 12px;margin:12px 0}
+.srcs li{margin:6px 0}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:13px;color:var(--ink2)}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;left:0;background:var(--bg);min-width:5.5em}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>中华历代全史</h1><p>从三皇五帝到今天 · 朝代、帝王、大事一览</p></div>
+  <button id="themeBtn" type="button" aria-pressed="false">深色</button>
+</div></header>
+<nav class="tabs" aria-label="栏目"><div class="wrap" role="tablist" id="tabs">
+  <button role="tab" data-v="overview">总览</button>
+  <button role="tab" data-v="timeline">时间轴</button>
+  <button role="tab" data-v="dynasties">朝代</button>
+  <button role="tab" data-v="rulers">帝王</button>
+  <button role="tab" data-v="events">大事</button>
+  <button role="tab" data-v="charts">图表</button>
+  <button role="tab" data-v="sources">资料</button>
+</div></nav>
+<main class="wrap">
+  <section class="view" id="v-overview">
+    <h2>五千年，48个朝代与时期，一条线串起来</h2>
+    <p class="lead">点任意一块即可打开该朝代的详细介绍、全部君主和相关大事。颜色代表历史阶段，色块大小大致反映朝代长短。</p>
+    <div class="ribbon" id="ribbon"></div>
+    <div class="legend" id="legend"></div>
+    <div class="stats" id="stats"></div>
+    <h3>七大历史阶段</h3>
+    <div class="groups" id="groups"></div>
+  </section>
+  <section class="view" id="v-timeline">
+    <h2>朝代并立时间轴</h2>
+    <p class="lead">纵向从上到下为时间，同一时期并存的政权并排显示（如三国、南北朝、宋辽夏金）。先秦部分按比例压缩显示。斜纹为“春秋”“战国”等时期名称。点色条看详情。</p>
+    <div class="gantt" id="gantt"></div>
+    <p class="small">比例：公元前1046年以前每百年约12像素；前1046—前221年每百年约35像素；前221—1912年每百年约100像素；1912年以后每百年约250像素。</p>
+  </section>
+  <section class="view" id="v-dynasties">
+    <h2>历代朝代</h2>
+    <p class="lead">按七个历史阶段排列，点卡片阅读详情。</p>
+    <div id="dynList"></div>
+  </section>
+  <section class="view" id="v-rulers">
+    <h2>历代帝王与领导人</h2>
+    <p class="lead">可按朝代筛选，或搜索称号、姓名、年号（例如“贞观”“朱元璋”“武帝”）。</p>
+    <div class="tools">
+      <input id="rq" type="search" placeholder="搜索称号、姓名、年号、事迹" aria-label="搜索帝王">
+      <select id="rd" aria-label="选择朝代"></select>
+      <select id="rs" aria-label="排序">
+        <option value="t">按时间</option>
+        <option value="l">在位最久</option>
+      </select>
+    </div>
+    <div class="count" id="rcount"></div>
+    <div id="rulerList"></div>
+  </section>
+  <section class="view" id="v-events">
+    <h2>历代大事年表</h2>
+    <p class="lead">按年代排列。可按类别、阶段筛选或搜索关键词，点事件看全文与资料链接。</p>
+    <div class="tools">
+      <input id="eq" type="search" placeholder="搜索事件，例如“鸦片”“变法”" aria-label="搜索事件">
+      <select id="eg" aria-label="选择阶段"></select>
+    </div>
+    <div class="chips" id="ecats"></div>
+    <div class="count" id="ecount"></div>
+    <div class="etl" id="evList"></div>
+  </section>
+  <section class="view" id="v-charts">
+    <h2>图表与总表</h2>
+    <p class="lead">国祚以朝代起止年份计算（并立政权、时期名称不计入正统排序）。点击条形可打开详情。</p>
+    <div class="cols2">
+      <div class="chart"><h3>朝代国祚长短（年）</h3><p class="small">按时间先后排列</p><div class="bars" id="c1"></div></div>
+      <div class="chart"><h3>在位时间最长的20位君主</h3><p class="small">按起止年份相减，与传统说法可能相差1年；两度在位者按首尾计；不含年代为约数者</p><div class="bars" id="c2"></div></div>
+      <div class="chart"><h3>各朝代君主人数</h3><p class="small">本页收录人数</p><div class="bars" id="c3"></div></div>
+      <div class="chart"><h3>平均每位君主在位年数</h3><p class="small">仅计有明确年份的朝代（秦以后）</p><div class="bars" id="c4"></div></div>
+      <div class="chart"><h3>各阶段大事数量</h3><div class="bars" id="c5"></div></div>
+      <div class="chart"><h3>大事类别分布</h3><div class="bars" id="c6"></div></div>
+    </div>
+    <h3>朝代总表</h3>
+    <div class="scroll"><table id="dtable"><thead><tr><th>朝代</th><th>起止</th><th>国祚</th><th>君主数</th><th>都城</th><th>开国君主</th><th>末代君主</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="view" id="v-sources">
+    <h2>资料来源与说明</h2>
+    <div id="srcBody"></div>
+  </section>
+  <footer>本页内容由 Claude 整理，供学习参考。年代以通行说法为准，上古年代多为约数；重要细节请以弹窗中的原始资料链接为准。</footer>
+</main>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mttl">
+  <div class="sheet" id="sheet">
+    <div class="shead" id="shead">
+      <button type="button" id="mBack" aria-label="返回上一项">‹ 返回</button>
+      <div class="ttl" id="mttl"></div>
+      <button type="button" id="mClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="sbody" id="mbody"></div>
+  </div>
+</div>
+<script src="data-dynasties.js"></script>
+<script src="data-rulers.js"></script>
+<script src="data-events.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
