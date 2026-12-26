@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>中华历代全史</title>
+<meta name="theme-color" content="#b8281f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="中国史">
 <meta name="claude:search" content="一个简体中文的中国通史网页，从三皇五帝到今天，按朝代、帝王和大事件分成多个标签页。可以查看朝代并立时间轴、各朝代疆域地图与古今地名、名人堂、中外对照、国祚与在位时间图表和朝代总表，点开任何朝代、君主或事件即可在弹窗中阅读详情并跳转到维基百科、百度百科。明亮的红黑配色，适合手机阅读，类似历史年表或帝王世系表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -284,5 +291,10 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-si
 <script src="data-places.js"></script>
 <script src="data-extra.js"></script>
 <script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/i.test(location.hostname)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>
